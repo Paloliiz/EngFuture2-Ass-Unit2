@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Hunter Mission 🕵️‍♀️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&family=Sarabun:wght@400;600&display=swap');
+        
+        body { font-family: 'Prompt', sans-serif; background-color: #f4f6f9; margin: 0; padding: 15px; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: #1a237e; font-size: 1.5rem; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; font-size: 0.9rem; margin-bottom: 20px; }
+        
+        /* Login Box */
+        .login-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #90caf9 100%);
+            padding: 30px 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(33, 150, 243, 0.2);
+            margin-bottom: 20px;
+        }
+        .login-label { font-size: 1.1em; font-weight: bold; color: #1565c0; margin-bottom: 10px; display: block; }
+        input[type="number"] {
+            padding: 15px; font-size: 22px; width: 200px; text-align: center; border-radius: 10px;
+            border: 3px solid #fff; outline: none; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-weight: bold; color: #1565c0;
+        }
+        button {
+            background-color: #ff7043; color: white; border: none; padding: 12px 35px; font-size: 18px;
+            border-radius: 30px; cursor: pointer; margin-top: 20px; font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: transform 0.1s;
+        }
+        button:active { transform: scale(0.95); }
+        .hidden { display: none; }
+        
+        /* Content Area */
+        .welcome-bar {
+            background: #e0f7fa; color: #006064; padding: 15px; border-radius: 8px;
+            text-align: center; margin-bottom: 20px; border: 1px solid #b2ebf2;
+        }
+        .student-name { font-size: 1.2em; font-weight: bold; }
+        .student-details { font-size: 0.9em; opacity: 0.8; }
+
+        .set-header { background: #263238; color: white; padding: 12px; border-radius: 8px 8px 0 0; margin-top: 20px; text-align: center; font-weight: bold; }
+        .content-card { background: #fff; border: 1px solid #ddd; border-top: none; padding: 15px; font-family: 'Sarabun', sans-serif; line-height: 1.6; text-align: justify; }
+        .content-card:last-child { border-radius: 0 0 8px 8px; }
+        .uni-name { font-size: 1.2em; font-weight: bold; color: #0d47a1; margin-bottom: 10px; border-bottom: 2px solid #eee; padding-bottom: 5px; }
+        .reading-text { font-size: 0.95em; color: #2c3e50; }
+
+        /* Worksheet */
+        .worksheet-area { background-color: #e8f5e9; padding: 20px; border-radius: 10px; margin-top: 30px; border: 2px solid #43a047; }
+        .worksheet-title { text-align: center; color: #2e7d32; margin-bottom: 15px; font-weight: bold; font-size: 1.2em; }
+        .answer-group { margin-bottom: 15px; }
+        .answer-label { font-size: 0.9em; color: #1b5e20; margin-bottom: 3px; font-weight: 600; }
+        .answer-input { width: 100%; padding: 8px; border: 1px solid #a5d6a7; border-radius: 4px; background: #fff; font-family: 'Sarabun', sans-serif; box-sizing: border-box; }
+        
+        /* Footer Ticket */
+        .ticket-footer { background: #3f51b5; color: white; padding: 10px; border-radius: 5px; margin-top: 20px; text-align: center; font-size: 0.9em; border: 2px dashed #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🕵️‍♀️ University Hunter</h1>
+    <p class="subtitle">ภารกิจฝึก Scanning Skill (Full Version)</p>
+
+    <div id="loginScreen" class="login-box">
+        <label class="login-label">กรอกรหัสประจำตัวนักเรียน</label>
+        <input type="number" id="studentID" placeholder="เช่น 11456" onkeypress="if(event.key === 'Enter') checkLogin()">
+        <br>
+        <button onclick="checkLogin()">เริ่มภารกิจ 🚀</button>
+        <p style="font-size: 0.8em; color: #666; margin-top: 15px;">ระบบจะดึงชื่อและโจทย์ให้อัตโนมัติ</p>
+    </div>
+
+    <div id="resultArea" class="hidden">
+        
+        <div class="welcome-bar">
+            <div>Agent Name:</div>
+            <div class="student-name" id="showName">-</div>
+            <div class="student-details" id="showClassNo">-</div>
+        </div>
+
+        <div id="setHeader" class="set-header"></div>
+        <div id="contentBody"></div>
+
+        <div class="worksheet-area">
+            <div class="worksheet-title">📝 MISSION REPORT SHEET</div>
+            
+            <p style="font-size:0.9em; text-align:center; margin-bottom:15px; color:#333; line-height:1.5;">
+                <b>Instruction:</b> Select 1 university from the text above and scan for specific information to complete this form.<br>
+                <span style="color:#666; font-size:0.9em;">(คำชี้แจง: เลือก 1 มหาวิทยาลัยจากบทความด้านบน แล้วใช้ทักษะ Scanning ค้นหาข้อมูลมาเติมลงในแบบฟอร์มให้ครบถ้วน)</span>
+            </p>
+
+            <div class="answer-group">
+                <div class="answer-label">1. Name of University:</div>
+                <input type="text" class="answer-input" placeholder="e.g., Chulalongkorn University">
+            </div>
+            <div class="answer-group">
+                <div class="answer-label">2. Founded Year (Date/Month/Year if available):</div>
+                <input type="text" class="answer-input" placeholder="Scan for dates...">
+            </div>
+            <div class="answer-group">
+                <div class="answer-label">3. Main Location / Campus:</div>
+                <input type="text" class="answer-input" placeholder="Scan for place names...">
+            </div>
+            <div class="answer-group">
+                <div class="answer-label">4. Tuition Fee (Approx.):</div>
+                <input type="text" class="answer-input" placeholder="Scan for numbers (Baht)...">
+            </div>
+            <div class="answer-group">
+                <div class="answer-label">5. Unique Highlight / Symbol / Color:</div>
+                <textarea class="answer-input" rows="3" placeholder="What makes this place special?"></textarea>
+            </div>
+
+            <div class="ticket-footer">
+                <div id="footerName" style="font-weight:bold; font-size:1.1em;">Name: -</div>
+                <div id="footerClassNo">Class: - | No: -</div>
+                <div style="font-size:0.8em; margin-top:5px; opacity:0.8;">ID: <span id="footerID">-</span> ✅ Verified</div>
+            </div>
+        </div>
+        
+        <p style="text-align: center; font-size: 0.8em; color: #888; margin-top: 10px; line-height: 1.5;">
+            📸 Capture this green area and submit.<br>
+            (แคปหน้าจอส่วนสีเขียวนี้ ส่งครูในอัลบั้มที่สร้างไว้ในไลน์ได้เลยค่ะ)
+        </p>
+    </div>
+</div>
+
+<script>
+    // ฐานข้อมูลนักเรียน (ม.6/3 และ 6/4)
+    const students = {
+        // ม.6/3
+        "11456": { name: "นายวุฒิชัย ปาสา", class: "ม.6/3", no: 1 }, "11478": { name: "นายเจษฎา นุขุนทด", class: "ม.6/3", no: 2 }, "11490": { name: "นายสิรวิชญ์ คณาญาติ", class: "ม.6/3", no: 3 }, "11513": { name: "นายธนวัฒน์ ตรวจนอก", class: "ม.6/3", no: 4 }, "11516": { name: "นายปรเวช ประหูศรี", class: "ม.6/3", no: 5 }, "11519": { name: "นายรัฐพงศ์ พรมประดิษฐ์", class: "ม.6/3", no: 6 }, "11520": { name: "นายวารสาร สายศร", class: "ม.6/3", no: 7 }, "11574": { name: "นายกนกนันธ์ อำคาหล้า", class: "ม.6/3", no: 8 }, "11575": { name: "นายกฤษฎา แกมจินดา", class: "ม.6/3", no: 9 }, "11578": { name: "นายณัฐพล ปุราถาเน", class: "ม.6/3", no: 10 }, "11588": { name: "นายภาสิต พงศกุล", class: "ม.6/3", no: 11 }, "11918": { name: "นายคชาพล ครองยุติ", class: "ม.6/3", no: 12 }, "12471": { name: "นายเขมินทร์ หลาบหนองแสง", class: "ม.6/3", no: 13 }, "12472": { name: "นายณัฐวัฒน์ ด่านมณี", class: "ม.6/3", no: 14 }, "12775": { name: "นายสมเจตน์ พุทธสังข์", class: "ม.6/3", no: 16 }, "11493": { name: "นางสาวแก้วมณี ฉัตรแสนทวีสุข", class: "ม.6/3", no: 17 }, "11499": { name: "นางสาวพัชรพร ดารักษ์", class: "ม.6/3", no: 18 }, "11501": { name: "นางสาวเพ็ญพิชชา สีทอง", class: "ม.6/3", no: 19 }, "11533": { name: "นางสาวยุพารัตน์ สีแดง", class: "ม.6/3", no: 20 }, "11596": { name: "นางสาวทิพวรรณ บุญคุ่ย", class: "ม.6/3", no: 21 }, "11628": { name: "นางสาวกมลเนตร ฤทธิเดช", class: "ม.6/3", no: 22 }, "11632": { name: "นางสาวทิพรัตน์ ร่มรื่น", class: "ม.6/3", no: 23 }, "12473": { name: "นางสาวชนาภา นาชัยภูมิ", class: "ม.6/3", no: 24 }, "12474": { name: "นางสาวณัฐวิภา จันสำรวม", class: "ม.6/3", no: 25 }, "12476": { name: "นางสาววรัญญามะลิซ้อน", class: "ม.6/3", no: 26 },
+        // ม.6/4
+        "11484": { name: "นายธีรติ ประหูศรี", class: "ม.6/4", no: 1 }, "11518": { name: "นายภูมิพัฒณ์ สีนวล", class: "ม.6/4", no: 2 }, "11523": { name: "นายอนันต์ชัย พันชำนาญ", class: "ม.6/4", no: 3 }, "11582": { name: "นายนิคม ตราผักแว่น", class: "ม.6/4", no: 4 }, "11618": { name: "นายพีรพัฒน์ ไก่แก้ว", class: "ม.6/4", no: 5 }, "11624": { name: "นายอธิชา พลจอหอ", class: "ม.6/4", no: 6 }, "11674": { name: "นายรัตภูมิ แก่งกระโทก", class: "ม.6/4", no: 7 }, "11957": { name: "นายนิพิฐพนท์ ดาศรี", class: "ม.6/4", no: 8 }, "12228": { name: "นายภูริพัทธ์ เปี่ยมเจริญ", class: "ม.6/4", no: 9 }, "12479": { name: "นายทิฐินันท์ จาดนอก", class: "ม.6/4", no: 10 }, "12480": { name: "นายสุทธินนท์ สุทธิเดช", class: "ม.6/4", no: 11 }, "11465": { name: "นางสาวภัทรภรณ์ นาควัน", class: "ม.6/4", no: 12 }, "11505": { name: "นางสาววิยะฎา อุตรี", class: "ม.6/4", no: 13 }, "11538": { name: "นางสาววีระตา สืบสุนทร", class: "ม.6/4", no: 14 }, "11567": { name: "นางสาวสลิลทิพย์ เจริญดง", class: "ม.6/4", no: 15 }, "11568": { name: "นางสาวสุชาดา อนันต์นิล", class: "ม.6/4", no: 16 }, "11569": { name: "นางสาวสุพิชฌาย์ กำเหนิด", class: "ม.6/4", no: 17 }, "11593": { name: "นางสาวกมลรัตน์ พืชนะผล", class: "ม.6/4", no: 18 }, "11604": { name: "นางสาวอรวินท์ สุดสังข์", class: "ม.6/4", no: 19 }, "11671": { name: "นางสาวอิมวา แสนขวา", class: "ม.6/4", no: 20 }, "11949": { name: "นางสาวภัทรณนิดา กุลชัย", class: "ม.6/4", no: 21 }, "12481": { name: "นางสาวรุ้งลาวัลย์ สายสังข์", class: "ม.6/4", no: 22 }, "12488": { name: "นางสาวธัญรัตน์ แตงรอด", class: "ม.6/4", no: 23 }, "12778": { name: "นางสาวอภิญญา งามสม", class: "ม.6/4", no: 24 }
+    };
+
+    // ข้อมูล University (Full Text จาก PDF)
+    const uniData = {
+        A: [
+            { 
+                name: "Chulalongkorn University (CU)", 
+                text: "Chulalongkorn University is the oldest and arguably most prestigious university in Thailand. It was established on March 26, 1917, by King Vajiravudh (Rama VI) and named after his father, King Chulalongkorn (Rama V). It is often called the 'Pink University' because its official color is pink. The campus is located in the heart of Bangkok, in the Pathum Wan district (Sam Yan area). It covers about 456 acres. CU has 19 faculties, 3 colleges, and many institutes. It is highly ranked for Medicine, Engineering, Arts, and Business. CU has roughly 37,000 students. Tuition fees for regular Thai programs are approximately 21,000 Baht per semester. A special highlight is the 'Chula-Thammasat Traditional Football Match,' a major annual event." 
+            },
+            { 
+                name: "Thammasat University (TU)", 
+                text: "Thammasat University was founded on June 27, 1934, by Pridi Banomyong. Originally named the 'University of Moral and Political Sciences,' it was established to teach democracy and law to the Thai people. The university's philosophy is 'I love Thammasat because Thammasat teaches me to love the people.' TU has two main campuses: Tha Prachan (historic site near the Chao Phraya River) and Rangsit Center (the main large campus in Pathum Thani). It offers degrees in 26 faculties/colleges. It is most famous for Law, Political Science, Economics, and Journalism. There are about 40,000 students. The official colors are Yellow and Red. Tuition fees range from 16,000 to 20,000 Baht for social sciences. The university is famous for its strong student activism and political history." 
+            },
+            { 
+                name: "Mahidol University (MU)", 
+                text: "Mahidol University began as the 'Siriraj Hospital Medical School' in 1888 but was officially established as a university on February 7, 1943. It was later named after Prince Mahidol of Songkla, the 'Father of Modern Medicine and Public Health of Thailand.' The main campus involves a large area at Salaya, Nakhon Pathom, noted for its eco-friendly environment. However, its medical faculties are in Bangkok (Siriraj and Ramathibodi). MU has 17 faculties and is world-renowned for Medicine, Music, and Science. MU hosts roughly 30,000 students. The tuition fee varies greatly; general sciences are around 18,000-25,000 Baht, but medical programs are cheaper due to government support. The university color is Blue. The Prince Mahidol Hall at Salaya is a famous concert hall landmark." 
+            }
+        ],
+        B: [
+            { 
+                name: "Chiang Mai University (CMU)", 
+                text: "Chiang Mai University was the first provincial university in Thailand, established on January 21, 1964. It was created to provide higher education to people in Northern Thailand. The university is located at the foot of Doi Suthep mountain in Chiang Mai province. The campus covers a massive 8,500 acres including forest areas. CMU has 21 faculties. It is famous for Northern Thai culture, Agriculture, Dentistry, and Mass Communication. The environment is very green and nature-oriented. There are over 35,000 students. The tuition fee is roughly 15,000-25,000 Baht per semester. The official color is Purple. A famous tradition is the 'Trek up Doi Suthep,' where first-year students walk up the mountain to pay respect to the temple." 
+            },
+            { 
+                name: "Khon Kaen University (KKU)", 
+                text: "Khon Kaen University was established on January 25, 1964, as the major university for Northeastern Thailand (Isan). It is located in the Muang District of Khon Kaen province. The campus is huge, roughly 2,200 acres, and is often called the 'Education Hub of the Mekong Region.' KKU has 19 faculties and various colleges. It has a very strong Faculty of Medicine (Srinagarind Hospital) and Engineering. The university is also a center for researching Isan culture and silk. The student population is large, around 40,000 students. Tuition fees are generally 12,000-20,000 Baht. The official color is Brick Red (Din Daeng). The 'Kalapruk' tree is the university flower, which blooms pink and white in summer." 
+            },
+            { 
+                name: "Prince of Songkla University (PSU)", 
+                text: "Prince of Songkla University was established on March 13, 1968, as the first university in Southern Thailand. It was named to honor the Prince of Songkla. The university was created to support development in the South. PSU is a multi-campus university. The main campus is in Hat Yai (Songkhla), with other campuses in Pattani, Phuket, Surat Thani, and Trang. It has 39 faculties across all campuses. Famous programs include Hospitality (Phuket), Islamic Studies (Pattani), and Medicine (Hat Yai). Currently, it has about 34,000 students. Tuition fees range from 16,000 to 24,000 Baht. The official color is Blue. The university logo features the Mahidol family emblem. It is known for its strong connection to the local community and rubber/palm oil research." 
+            }
+        ],
+        C: [
+            { 
+                name: "KMITL (Ladkrabang)", 
+                text: "King Mongkut's Institute of Technology Ladkrabang (KMITL) was established on August 24, 1960. It is often called 'Phra Chom Klao Ladkrabang.' It is located in the Lat Krabang District of Bangkok, near Suvarnabhumi Airport. KMITL is famous for being a top engineering and architecture school. It has a strong connection with the railway system (the train runs through the campus). It has 12 faculties/colleges. The most famous faculties are Engineering, Architecture, and Science. There are roughly 25,000 students. Tuition fees for engineering are around 20,000-25,000 Baht. The official color is Flower Orange (Sed). KMITL is known for its distinct 'Pra Thep' Auditorium and its futuristic 'KMITL Lifelong Learning Center'." 
+            },
+            { 
+                name: "Srinakharinwirot University (SWU)", 
+                text: "Srinakharinwirot University was established on June 29, 1974. The name means 'University is the Glory of the City.' Originally, it was a college for training teachers (Prasarnmit). The university has two campuses: the city campus at Asok (Bangkok) and the countryside campus at Ongkharak (Nakhon Nayok). It has 14 faculties. SWU is extremely famous for Education (training teachers) and Fine Arts (FOFA). Many Thai celebrities study here. SWU has about 25,000 students. Tuition fees range from 15,000 to 30,000 Baht. The official colors are Grey and Red. The Asok campus is famous for its 'Tuesday Market' (Talad Nut) which serves office workers and students in the business district." 
+            },
+            { 
+                name: "Burapha University (BUU)", 
+                text: "Burapha University, established on July 8, 1955 (as a college) and upgraded to a university in 1990, is the main university of the East. It is located in Bangsaen, Chonburi, right next to the popular Bangsaen Beach. The campus is 650 acres and is known for its relaxing seaside atmosphere. It has 24 faculties. Key programs include Marine Science, Logistics, and Nursing. The 'Institute of Marine Science' (Aquarium) is located inside the university. There are over 45,000 students. Tuition fees are approximately 15,000-22,000 Baht. The official color is Grey-Gold. A major highlight is that students can easily ride motorcycles to the beach after class, and the campus houses a famous Aquarium open to tourists." 
+            }
+        ],
+        D: [
+            { 
+                name: "Bangkok University (BU)", 
+                text: "Bangkok University is one of the oldest and most famous private universities in Thailand, founded on December 25, 1962. It focuses on creativity and entrepreneurship. It has two campuses: Kluay Nam Thai (City Campus) and Rangsit (Main Campus). The Rangsit campus is known for its unique 'Diamond Building' (BU Diamond). It has 10 schools. Famous programs are Communication Arts, Film, and Business Entrepreneurship. There are about 28,000 students. Being a private university, tuition is higher, around 40,000-50,000 Baht per semester. The official colors are Purple and Orange. The university motto is 'Creative University.' It has world-class equipment for film and media students." 
+            },
+            { 
+                name: "Assumption University (ABAC)", 
+                text: "Assumption University, or ABAC, was established in 1969. It was the first international university in Thailand, meaning all courses are taught in English. It is run by the Brothers of St. Gabriel. The main campus is at Suvarnabhumi (Samut Prakan), which is incredibly beautiful and looks like a European palace with grand architecture and gardens. It has 10 faculties. Famous fields include Business Administration (BBA) and English Arts. There are about 19,000 students, including many international students. Tuition is very high, approximately 80,000-100,000 Baht per semester. The university colors are Red, White, and Blue. It is famous for its strict dress code and English-speaking environment." 
+            },
+            { 
+                name: "Rangsit University (RSU)", 
+                text: "Rangsit University was established on January 25, 1986. It is a leading private university located in Muang Ake, Pathum Thani. It is unique among private universities because it offers strong medical and health science programs. The campus has 32 faculties/colleges—the highest number for a private university. It is famous for Medicine, Dentistry, Pilot training (Aviation), and Digital Art. RSU has about 30,000 students. Tuition fees vary hugely: 40,000 Baht for Arts, but up to 400,000 Baht per semester for Medicine. The official colors are Deep Pink and Blue. RSU is known for having many celebrity students and high-tech labs." 
+            }
+        ],
+        E: [
+            { 
+                name: "Mae Fah Luang University (MFU)", 
+                text: "Mae Fah Luang University was established on September 25, 1998, in Chiang Rai province. It is named after the Princess Mother (Mae Fah Luang). It is famous for being 'The Most Beautiful University in Thailand' because it is located among green hills and mountains. The campus is huge and uses English as the medium of instruction for all subjects. It has 14 schools. Famous programs are Cosmetic Science, Agro-Industry, and Aviation. MFU has about 15,000 students. Tuition fees are around 25,000-35,000 Baht. The official colors are Red and Gold. A strict rule is that students must wear uniforms regularly. The environment is very clean and peaceful, like a resort." 
+            },
+            { 
+                name: "Ramkhamhaeng University (RU)", 
+                text: "Ramkhamhaeng University was founded on February 26, 1971. It is an 'Open University,' meaning it gives educational opportunities to everyone regardless of age or background, often without an entrance exam. The main campus is in Hua Mak, Bangkok. It is famous for Law and Political Science. Many politicians and judges graduate from here. It has 12 faculties. RU has a massive number of students, over 400,000 (including remote learners). The most amazing feature is the tuition fee, which is incredibly cheap—about 25 to 1,200 Baht per credit (approx. 3,000 Baht per semester). The official colors are Blue and Gold." 
+            },
+            { 
+                name: "Naresuan University (NU)", 
+                text: "Naresuan University was established on July 29, 1990 (separating from Srinakharinwirot Phitsanulok). It is named after King Naresuan the Great. It is located in Phitsanulok province, serving the lower northern region. The campus is spacious and modern. It has 16 faculties. It is recognized for Health Sciences (Medicine, Nursing, Allied Health) and Renewable Energy research. NU has about 22,000 students. Tuition fees are generally 15,000-22,000 Baht. The official color is Grey-Orange. A landmark is the Statue of King Naresuan declaring independence. The university uses electric trams for transportation inside the campus to reduce pollution." 
+            }
+        ]
+    };
+
+    function checkLogin() {
+        const id = document.getElementById('studentID').value.trim();
+        
+        if (!id) { alert("กรุณากรอกรหัสประจำตัวค่ะ"); return; }
+        
+        if (students[id]) {
+            const student = students[id];
+            
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('resultArea').classList.remove('hidden');
+
+            const infoText = `Class: ${student.class} | No: ${student.no}`;
+            document.getElementById('showName').innerText = student.name;
+            document.getElementById('showClassNo').innerText = infoText;
+            
+            document.getElementById('footerName').innerText = "Name: " + student.name;
+            document.getElementById('footerClassNo').innerText = infoText;
+            document.getElementById('footerID').innerText = id;
+
+            const n = student.no % 10;
+            let setGroup = "";
+            if (n === 1 || n === 6) setGroup = "A";
+            else if (n === 2 || n === 7) setGroup = "B";
+            else if (n === 3 || n === 8) setGroup = "C";
+            else if (n === 4 || n === 9) setGroup = "D";
+            else if (n === 5 || n === 0) setGroup = "E";
+
+            displayContent(setGroup);
+
+        } else {
+            alert("❌ ไม่พบรหัสประจำตัวนี้ในระบบ\nกรุณาตรวจสอบอีกครั้ง หรือแจ้งคุณครูนะคะ");
+            document.getElementById('studentID').value = "";
+        }
+    }
+
+    function displayContent(set) {
+        const contentDiv = document.getElementById('contentBody');
+        const headerDiv = document.getElementById('setHeader');
+        
+        let setTitle = "";
+        if(set === "A") setTitle = "SET A: The Traditional Big 3";
+        if(set === "B") setTitle = "SET B: Regional Giants";
+        if(set === "C") setTitle = "SET C: Technology & Innovation";
+        if(set === "D") setTitle = "SET D: Private & International";
+        if(set === "E") setTitle = "SET E: The Beautiful & Unique";
+
+        headerDiv.innerHTML = `<h2>${setTitle}</h2>`;
+        
+        let html = "";
+        uniData[set].forEach(uni => {
+            html += `
+            <div class="content-card">
+                <div class="uni-name">🏫 ${uni.name}</div>
+                <div class="reading-text">${uni.text}</div>
+            </div>
+            `;
+        });
+        contentDiv.innerHTML = html;
+        window.scrollTo(0, 0);
+    }
+</script>
+
+</body>
+</html>
